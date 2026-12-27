@@ -17,17 +17,23 @@ cat > /usr/local/bin/lineready-key <<'K'
 [ "$(id -u)" = 0 ] || exec sudo "$0"
 k=""
 for try in 1 2 3 4 5; do
-  read -rsp "Paste your new Claude key, then press Enter (it stays hidden): " k || exit 1; echo; k="$(tr -d '[:space:]' <<<"$k")"
+  read -rsp "Paste your new Claude key, then press Enter (it stays hidden): " k || exit 1; echo; k="$(tr -cd 'A-Za-z0-9_-' <<<"$k")"
   [[ "$k" =~ ^sk-ant-[A-Za-z0-9_-]{20,}$ ]] && break
   echo "Got ${#k} characters, but a key starts with sk-ant- and is much longer. Nothing changed. Try again."; k=""
 done
 [ -n "$k" ] || exit 0
-for f in /opt/lineready/.env /opt/lineready/app/.env; do K="$k" perl -i -pe 's/^ANTHROPIC_API_KEY=.*/ANTHROPIC_API_KEY=$ENV{K}/' "$f"; done
-cd /opt/lineready/app && docker compose --profile airflow up -d web >/dev/null 2>&1 || { echo "Saved, but the site did not restart."; exit 1; }
+old="$(sed -n 's/^ANTHROPIC_API_KEY=//p' /opt/lineready/.env)"
+use() {
+  for f in /opt/lineready/.env /opt/lineready/app/.env; do K="$1" perl -i -pe 's/^ANTHROPIC_API_KEY=.*/ANTHROPIC_API_KEY=$ENV{K}/' "$f"; done
+  cd /opt/lineready/app && docker compose --profile airflow up -d web >/dev/null 2>&1
+}
+use "$k" || { echo "Saved, but the site did not restart."; exit 1; }
 echo "Saved. Checking it with Anthropic..."
 # listing models is free
 docker compose --profile airflow exec -T web python -c "import anthropic; anthropic.Anthropic(timeout=15).models.list(limit=1)" >/dev/null 2>&1 \
-  && echo "The key works. Bo can use Claude now." || echo "Anthropic did not accept this key. Check it in the Claude Console and run this again."
+  && { echo "The key works. Bo can use Claude now."; exit 0; }
+use "$old"
+echo "Anthropic did not accept this key, so nothing was changed. Check it in the Claude Console and run this again."
 K
 chmod 755 /usr/local/bin/lineready-key
 cd $D/app
