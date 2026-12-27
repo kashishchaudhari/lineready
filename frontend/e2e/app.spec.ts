@@ -96,6 +96,23 @@ test("switching factory is remembered", async ({ page }) => {
   await noSideways(page);
 });
 
+test("numbers page adds up, and the file matches it", async ({ page }) => {
+  await page.goto("/#numbers");
+  await expect(page.locator(".columns button")).toHaveCount(12);
+  await expect(page.locator(".tiles li")).toHaveCount(3);
+  await noSideways(page);
+  const api = await (await page.request.get("/api/numbers?site=oak")).json();
+  const quiet = api.shifts.findIndex((s: { stops: number }) => s.stops === 0), i = quiet >= 0 ? quiet : 0;
+  await page.locator(".columns button").nth(i).click();
+  await expect(page.locator(".picked")).toContainText(`${api.shifts[i].units} built`);
+  await expect(page.locator(".picked")).toContainText(`$${api.shifts[i].money_lost.toLocaleString("en-US")} lost`);
+  const wait = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Get the file" }).click();
+  const lines = (await readFile(await (await wait).path(), "utf8")).trim().split("\n");
+  expect(lines[0]).toContain("site,plant,product,shift");
+  expect(lines.length).toBeGreaterThanOrEqual(25);
+});
+
 test("trying more carts gives a clear answer", async ({ page }) => {
   await page.goto("/#try");
   await expect(page.getByRole("heading", { name: "This is today" })).toBeVisible();

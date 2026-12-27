@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 import logging
 import os
@@ -247,6 +249,42 @@ def get_replay(site: str, shift: str, request: Request):
             for t in todo:
                 frames.append(frame(s, rebuild(s, events, float(t)), h))
         return {"shift": shift, "frames": list(frames)}
+
+
+# -- numbers ---------------------------------------------------------------------
+@app.get("/api/numbers")
+def get_numbers(site: str):
+    """KPIs for the last 12 finished shifts: how much, how steady, where it stops and why."""
+    s = site_or_404(site)
+
+    def make():
+        rows = db.kpis()
+        mine = [r for r in rows if r["site"] == s.id][:12]
+        names = [r["shift"] for r in mine]
+        both = []
+        for other in sites().values():
+            k = [r for r in rows if r["site"] == other.id][:12]
+            if k:
+                both.append({"site": other.id, "name": other.name, "icon": other.icon, "running_pct": round(sum(r["running_pct"] for r in k) / len(k), 1),
+                             "goal_pct": round(sum(r["goal_pct"] for r in k) / len(k), 1), "money_lost": round(sum(r["money_lost"] for r in k) / len(k))})
+        keep = ("shift", "units", "goal", "stops", "stop_minutes", "running_pct", "money_lost")
+        return {"shifts": [{k: r[k] for k in keep} for r in reversed(mine)], "stations": db.stop_totals(s.id, "station", names),
+                "causes": db.stop_totals(s.id, "cause", names), "plants": both}
+
+    minute = int(time.time() // 60)
+    return _remember(_replay_cache, ("numbers", s.id, minute), make, 20)
+
+
+@app.get("/api/numbers.csv", response_class=PlainTextResponse)
+def get_numbers_csv():
+    """Every KPI for every plant, for Excel, Power BI, Tableau or pandas."""
+    rows = _remember(_replay_cache, ("csv", int(time.time() // 60)), db.kpis, 20)
+    buf = io.StringIO()
+    if rows:
+        w = csv.DictWriter(buf, list(rows[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    return PlainTextResponse(buf.getvalue(), media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="lineready-numbers.csv"'})
 
 
 # -- try it ----------------------------------------------------------------------

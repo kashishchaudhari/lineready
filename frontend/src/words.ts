@@ -8,6 +8,7 @@ export const CAUSE: Record<string, { icon: string; text: string }> = {
   waste: { icon: "trash", text: "Used too fast" },
   on_the_way: { icon: "forklift", text: "Box is coming" },
   waiting: { icon: "hourglass", text: "Waiting for a cart" },
+  surprise: { icon: "question", text: "A surprise" },
 };
 export const ACTION: Record<string, { icon: string; text: string; howto: string }> = {
   none: { icon: "thumbs-up", text: "Nothing to do", howto: "" },

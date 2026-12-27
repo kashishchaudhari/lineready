@@ -3,12 +3,14 @@ import { api, type Site } from "./api";
 import { Ask } from "./Ask";
 import { CheckPage } from "./pages/Check";
 import { FloorPage } from "./pages/Floor";
+import { NumbersPage } from "./pages/Numbers";
 import { ScorePage } from "./pages/Score";
 import { TryPage } from "./pages/Try";
 import { Icon, Oops, Robot, Waiting } from "./ui";
 
 const TABS = [
   { id: "floor", icon: "factory", text: "Floor" },
+  { id: "numbers", icon: "chart", text: "Numbers" },
   { id: "try", icon: "sliders", text: "Try it" },
   { id: "check", icon: "clipboard", text: "Check" },
   { id: "score", icon: "trophy", text: "Score" },
@@ -52,6 +54,7 @@ export function App() {
       </header>
       <main key={`${tab}-${site.id}`}>
         {tab === "floor" && <FloorPage site={site} />}
+        {tab === "numbers" && <NumbersPage site={site} />}
         {tab === "try" && <TryPage site={site} />}
         {tab === "check" && <CheckPage />}
         {tab === "score" && <ScorePage sites={sites} />}

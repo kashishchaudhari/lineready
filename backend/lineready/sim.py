@@ -98,6 +98,7 @@ class Factory:
         self.arrived = self.env.event()
         self.work = self.env.event()  # wakes idle carts
         self.stop_index = site.station_index()
+        self.open_stop: dict | None = None
         self.skips = [t for t in self.result.troubles if t.kind == "missed_call"]
 
     # -- helpers ---------------------------------------------------------------
@@ -139,10 +140,12 @@ class Factory:
                 self._emit("stop", part=blame.id, station=blame.station)
                 record = {"part": blame.id, "parts": [p.id for p in short], "start": round(began, 2), "minutes": 0.0}
                 self.result.stops.append(record)
+                self.open_stop = record
                 while any(self.at_line[p.id] < need[p.id] for p in self.site.parts):
                     yield self.arrived | self.env.timeout(1)
                     record["minutes"] = round(self.env.now - began, 2)
                 self._emit("start", part=blame.id, station=blame.station, qty=record["minutes"])
+                self.open_stop = None
             for p in self.site.parts:
                 self.at_line[p.id] -= need[p.id]
                 self._maybe_call(p)
@@ -251,6 +254,8 @@ class Factory:
         if self.log:
             self.env.process(self.counter())
         self.env.run(until=self.minutes)
+        if self.open_stop:  # the shift ended while the line stood still: count it right up to the end
+            self.open_stop["minutes"] = round(self.minutes - self.open_stop["start"], 2)
         return self.result
 
 

@@ -24,6 +24,7 @@ await Promise.all(([["desk", 1280, 900], ["tab", 820, 1100], ["phone", 375, 760]
   await p.screenshot({ path: `${out}/${name}-3d.png` });
   await p.goto(`${url}/#try`); await p.locator(".recipes button").first().click({ timeout: 30_000 }); await p.locator(".verdict.better").waitFor(); await p.waitForTimeout(700);
   await p.screenshot({ path: `${out}/${name}-try.png`, fullPage: true });
+  await p.goto(`${url}/#numbers`); await p.locator(".columns").waitFor(); await p.waitForTimeout(500); await p.screenshot({ path: `${out}/${name}-numbers.png`, fullPage: true });
   await p.goto(`${url}/#check`); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/${name}-check.png`, fullPage: true });
   await p.getByRole("button", { name: "Try a practice list" }).click(); await p.locator(".problems").waitFor(); await p.waitForTimeout(500);
   await p.screenshot({ path: `${out}/${name}-report.png`, fullPage: true });

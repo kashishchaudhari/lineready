@@ -53,11 +53,19 @@ def lineready():
         from lineready.store import Store
         return step(Store(), sites()[info["site"]], datetime.now(timezone.utc))
 
+    @task
+    def explain(info: dict, _predicted: int) -> list[str]:
+        from lineready.pipeline import explain_stops as step
+        from lineready.store import Store
+        return step(Store(), sites()[info["site"]], datetime.now(timezone.utc))
+
     ready = setup()
     for site_id in sites():
         info = load.override(task_id=f"load_{site_id}")(site_id)
         ready >> info
-        score.override(task_id=f"score_{site_id}")(info, predict.override(task_id=f"predict_{site_id}")(info))
+        predicted = predict.override(task_id=f"predict_{site_id}")(info)
+        score.override(task_id=f"score_{site_id}")(info, predicted)
+        explain.override(task_id=f"explain_{site_id}")(info, predicted)
 
 
 lineready()

@@ -3,3 +3,4 @@ pytest>=8
 pytest-xdist>=3.6
 httpx>=0.27
 ruff>=0.8
+-r ../analysis/requirements.txt

@@ -1,5 +1,5 @@
 import {
-  AlarmClock, BatteryCharging, BatteryFull, Bell, BellOff, Bolt, BookOpen, Box, Cable, Check, Clock, Coins, Copy, Cpu, DoorOpen, Download, Droplet, Eye, Factory, Fan,
+  AlarmClock, BatteryCharging, BatteryFull, Bell, BellOff, Bolt, ChartColumn, BookOpen, Box, Cable, Check, Clock, Coins, Copy, Cpu, DoorOpen, Download, Droplet, Eye, Factory, Fan,
   Forklift, Frame, GripHorizontal, Hand, HandHelping, Hash, Hourglass, Link, type LucideIcon, MapPin, MessageCircleQuestionMark, Minus, Monitor, Moon, OctagonPause, Package, PaintBucket,
   Paperclip, Pause, Phone, Play, Plug, PlugZap, Plus, Rabbit, Radio, ScanLine, Search, Send, SlidersHorizontal, ClipboardCheck, Star, Sun, Sunset, Tag, ThumbsUp, Trash2, TreeDeciduous,
   Trophy, Truck, Turtle, Upload, Warehouse, Waves, Wrench, X, Zap, Rotate3d, Map as MapIcon, ArrowRight, Sparkles, ChevronLeft, ChevronRight,
@@ -10,7 +10,7 @@ import type { Mood } from "./words";
 const ICONS: Record<string, LucideIcon> = {
   "battery-charging": BatteryCharging, "battery-full": BatteryFull, "bell-off": BellOff, "book-open": BookOpen, "door-open": DoorOpen, "grip-horizontal": GripHorizontal,
   "map-pin": MapPin, "paint-bucket": PaintBucket, "plug-zap": PlugZap, "thumbs-up": ThumbsUp, "tree-deciduous": TreeDeciduous, alarm: AlarmClock, arrow: ArrowRight, bell: Bell,
-  bolt: Bolt, box: Box, cable: Cable, check: Check, clipboard: ClipboardCheck, clock: Clock, coins: Coins, copy: Copy, cpu: Cpu, cube: Rotate3d, download: Download, droplet: Droplet, eye: Eye,
+  bolt: Bolt, chart: ChartColumn, box: Box, cable: Cable, check: Check, clipboard: ClipboardCheck, clock: Clock, coins: Coins, copy: Copy, cpu: Cpu, cube: Rotate3d, download: Download, droplet: Droplet, eye: Eye,
   factory: Factory, fan: Fan, forklift: Forklift, frame: Frame, hand: Hand, hash: Hash, helper: HandHelping, hourglass: Hourglass, left: ChevronLeft, link: Link, live: Radio, map: MapIcon,
   minus: Minus, monitor: Monitor, moon: Moon, package: Package, paperclip: Paperclip, pause: Pause, phone: Phone, play: Play, plug: Plug, plus: Plus, question: MessageCircleQuestionMark, rabbit: Rabbit,
   right: ChevronRight, scan: ScanLine, search: Search, send: Send, sliders: SlidersHorizontal, sparkles: Sparkles, star: Star, stop: OctagonPause, sun: Sun, sunset: Sunset, tag: Tag,

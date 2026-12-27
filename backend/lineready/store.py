@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 
 import clickhouse_connect
 
+from .config import sites
+
 DB = os.environ.get("CLICKHOUSE_DB", "lineready")
 TABLES = {
     "events": """(site LowCardinality(String), shift LowCardinality(String), id String, minute Float64, ts DateTime('UTC'),
@@ -23,6 +25,32 @@ TABLES = {
         seconds Float32, ok UInt8, message String) ENGINE = MergeTree ORDER BY (site, ts) TTL ts + INTERVAL 90 DAY""",
     "shift_scores": """(site LowCardinality(String), shift LowCardinality(String), ts DateTime('UTC'), stops UInt16, caught UInt16, false_alarms UInt16,
         notice Float32, stop_minutes Float32, units UInt16) ENGINE = ReplacingMergeTree ORDER BY (site, shift)""",
+    "plants": """(site LowCardinality(String), name String, product String, takt Float64, stop_cost_per_min Float64, updated DateTime('UTC') DEFAULT now())
+        ENGINE = ReplacingMergeTree(updated) ORDER BY site""",
+    "stop_log": """(site LowCardinality(String), shift LowCardinality(String), minute Float64, ts DateTime('UTC'), part LowCardinality(String),
+        station LowCardinality(String), minutes Float32, cause LowCardinality(String)) ENGINE = ReplacingMergeTree ORDER BY (site, shift, minute)
+        TTL ts + INTERVAL 90 DAY""",
+}
+# Every KPI is defined once, here, in SQL. The web page, the CSV export and any BI tool read this view, so they always agree.
+# The meaning of each column is written down in docs/METRICS.md.
+VIEWS = {
+    "kpi_shift": """
+        WITH done AS (SELECT site, shift FROM runs WHERE ok = 1 GROUP BY site, shift HAVING max(minute) >= 480),
+        raw AS (
+            SELECT site, shift, countIf(kind = 'build') AS started, countIf(kind = 'stop') AS stops, sumIf(qty, kind = 'start') AS closed_stops,
+                   maxIf(minute, kind = 'stop') AS last_stop, maxIf(minute, kind = 'start') AS last_start, maxIf(minute, kind = 'build') AS last_build
+            FROM events FINAL WHERE (site, shift) IN (SELECT site, shift FROM done) GROUP BY site, shift),
+        sums AS (
+            SELECT raw.*, p.name AS plant, p.product AS product, p.takt AS takt, p.stop_cost_per_min AS cost,
+                   if(last_stop > last_start, 480 - last_stop, 0) AS open_stop,
+                   started - if(last_stop <= last_start AND last_build + p.takt > 480, 1, 0) AS units
+            FROM raw INNER JOIN (SELECT * FROM plants FINAL) AS p ON p.site = raw.site)
+        SELECT site, plant, product, shift, toDate(substring(CAST(shift AS String), 1, 10)) AS day,
+               transform(substring(CAST(shift AS String), 11, 1), ['A', 'B', 'C'], ['Night', 'Day', 'Evening'], 'Day') AS shift_name,
+               units, toUInt32(round(480 / takt)) AS goal, round(100 * units / (480 / takt), 1) AS goal_pct, stops,
+               round(closed_stops + open_stop, 1) AS stop_minutes, round(100 * (1 - (closed_stops + open_stop) / 480), 1) AS running_pct,
+               round((closed_stops + open_stop) * cost) AS money_lost
+        FROM sums""",
 }
 
 
@@ -49,6 +77,10 @@ class Store:
         admin.close()
         for name, body in TABLES.items():
             self.ch.command(f"CREATE TABLE IF NOT EXISTS {name} {body}")
+        for name, body in VIEWS.items():
+            self.ch.command(f"CREATE OR REPLACE VIEW {name} AS {body}")
+        self.insert("plants", [{"site": s.id, "name": s.name, "product": s.product, "takt": s.takt,
+                                "stop_cost_per_min": s.costs.line_stop_per_min} for s in sites().values()])
 
     def insert(self, table: str, rows: list[dict]) -> int:
         if rows:
@@ -75,6 +107,14 @@ class Store:
 
     def past_shifts(self, site: str, limit: int = 12) -> list[str]:
         return [r["shift"] for r in self.rows("SELECT DISTINCT shift FROM events WHERE site={site:String} ORDER BY shift DESC LIMIT {n:UInt32}", site=site, n=limit)]
+
+    def kpis(self, limit: int = 270) -> list[dict]:
+        return self.rows("SELECT * FROM kpi_shift ORDER BY shift DESC, site LIMIT {n:UInt32}", n=limit)
+
+    def stop_totals(self, site: str, by: str, shifts: list[str]) -> list[dict]:
+        assert by in ("station", "cause", "part")  # noqa: S101 (a fixed list, never user text)
+        return self.rows(f"""SELECT {by} AS name, round(sum(minutes), 1) AS minutes, count() AS stops FROM stop_log FINAL
+            WHERE site={{site:String}} AND shift IN {{shifts:Array(String)}} AND part != '' GROUP BY name ORDER BY minutes DESC""", site=site, shifts=shifts)
 
     def health(self) -> dict:
         per = self.rows("""SELECT site, max(ts) AS last, count() AS runs, countIf(ok=0) AS failed, sum(loaded) AS loaded, sum(rejected) AS rejected

@@ -15,6 +15,7 @@ test("everyone can use the floor and its pop-ups", async ({ page }) => {
 });
 test("everyone can use the other pages", async ({ page }) => {
   await page.goto("/#try"); await page.locator(".recipes button").first().click({ timeout: 25_000 }); await page.locator(".verdict.better").waitFor(); await scan(page);
+  await page.goto("/#numbers"); await page.locator(".columns").waitFor(); await scan(page);
   await page.goto("/#check"); await page.getByText("Drop your list here").waitFor(); await scan(page);
   await page.getByRole("button", { name: "Try a practice list" }).click(); await page.locator(".problems").waitFor(); await scan(page);
   await page.goto("/#score"); await page.locator(".versus").waitFor(); await scan(page);

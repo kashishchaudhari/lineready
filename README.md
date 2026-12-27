@@ -11,6 +11,7 @@ New here? On the Floor page, press **‹** to replay an earlier shift.
 | Page | What it does |
 |---|---|
 | **Floor** | Every part as a jar that empties. Red parts show how long is left, why, and what to do. Play any shift back like a movie, or see it in 3D. |
+| **Numbers** | Built, running time and money lost per shift; where and why the line stops; both plants side by side. Exports to Excel, Power BI or Tableau. |
 | **Try it** | Move a slider (carts, boxes, speed) and see stopped minutes and money before touching the real line. |
 | **Check** | Drop in a parts list (CSV). It finds mistakes, fixes them, and tests the result. |
 | **Score** | How often the warnings were right, next to the simple way of doing it. |
@@ -42,6 +43,27 @@ plant feed -> clean -> ClickHouse -> forecast -> web page
 | Typical notice | **29 min** | 18 min |
 
 A trade, not a clean win: less than half the false alarms and more notice, but it misses more stops. When people need 20 minutes, it catches 62% and the simple rule 33%. It is weaker at River Plant (52%), where one broken cart stops everything. The world and the test are both simulated, so expect different numbers in a real plant. Reproduce with `python -m lineready.backtest final1`.
+
+## What matters most?
+
+A designed experiment ([results](analysis/LEVERS.md), [code](analysis/levers.py)) tried 16 mixes of changes on the same 60 shifts per plant. One more box beside the line helps most at Oak Plant (about 20 fewer stopped minutes a shift); one more cart helps most at River Plant. Extra storeroom stock made no clear difference.
+
+## Where to find things
+
+| Topic | Where |
+|---|---|
+| Data pipelines, data quality | [`pipeline.py`](backend/lineready/pipeline.py): repeatable loads, catch-up, rejected rows with reasons |
+| Airflow in production | [`lineready_dag.py`](dags/lineready_dag.py): every 5 minutes, retries, failure alerts |
+| SQL and KPI definitions | [`store.py`](backend/lineready/store.py) (ClickHouse), [`METRICS.md`](docs/METRICS.md) |
+| Dashboards, BI export | [`Numbers.tsx`](frontend/src/pages/Numbers.tsx), `/api/numbers.csv` |
+| App for non-technical people | [`frontend/`](frontend/src) (React), [`api.py`](backend/lineready/api.py) (FastAPI) |
+| Forecasting, tested against a baseline | [`forecast.py`](backend/lineready/forecast.py), [`backtest.py`](backend/lineready/backtest.py) |
+| Simulation and statistics | [`sim.py`](backend/lineready/sim.py) (SimPy), [`levers.py`](analysis/levers.py) (pandas, ANOVA), [`ask_the_data.py`](analysis/ask_the_data.py) (SQLAlchemy) |
+| AI assistant with sources (RAG) | [`assistant.py`](backend/lineready/assistant.py): search, live facts, daily limit, safe fallback |
+| Material-flow setup checks | [`checker.py`](backend/lineready/checker.py) |
+| 3D floor on live data | [`Scene3D.tsx`](frontend/src/Scene3D.tsx) |
+| More than one factory | [`sites/`](sites): one file each, no code |
+| Tests, CI, deployment | [`tests/`](backend/tests), [`e2e/`](frontend/e2e), [`ci.yml`](.github/workflows/ci.yml), [`docker-compose.yml`](docker-compose.yml), [`deploy/`](deploy) |
 
 ## Run it on a server
 

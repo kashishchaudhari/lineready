@@ -20,6 +20,9 @@ export interface Score {
   shifts: ShiftScore[]; ai: boolean;
   health: { sites: { site: string; last: string; age_min: number; runs: number; failed: number; loaded: number; rejected: number }[] };
 }
+export interface ShiftKpi { shift: string; units: number; goal: number; stops: number; stop_minutes: number; running_pct: number; money_lost: number }
+export interface Total { name: string; minutes: number; stops: number }
+export interface Numbers { shifts: ShiftKpi[]; stations: Total[]; causes: Total[]; plants: { site: string; name: string; icon: string; running_pct: number; goal_pct: number; money_lost: number }[] }
 export interface Answer { answer: string; docs: { id: string; title: string }[]; by: "ai" | "rules"; part: string }
 export interface HowTo { id: string; title: string; text: string }
 
@@ -52,6 +55,7 @@ export const api = {
   bestfix: (site: string) => call<Fix[]>(`/api/bestfix?site=${q(site)}`),
   template: (broken: boolean) => fetch(`/api/template.csv?site=oak&broken=${broken}`).then((r) => r.text()),
   check: (csv: string, takt: number, carts: number) => call<CheckResult>("/api/check", { csv, takt, carts }),
+  numbers: (site: string) => call<Numbers>(`/api/numbers?site=${q(site)}`),
   score: () => call<Score>("/api/score"),
   ask: (site: string, text: string) => call<Answer>("/api/ask", { site, text }),
   howto: (id: string) => call<HowTo>(`/api/howto/${q(id)}`),

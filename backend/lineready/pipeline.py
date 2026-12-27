@@ -138,6 +138,31 @@ def score(db: Store, site: Site, now: datetime) -> list[str]:
     return new
 
 
+def explain_stops(db: Store, site: Site, now: datetime) -> list[str]:
+    """For each finished shift, write down every stop and the reason our data gave just before it."""
+    shift, _ = feed.shift_at(now)
+    done = {r["shift"] for r in db.rows("SELECT DISTINCT shift FROM stop_log WHERE site={s:String}", s=site.id)}
+    new = []
+    for back in range(HISTORY, 0, -1):
+        old = feed.earlier(shift, back)
+        if old in done or db.last_minute(site.id, old) < SHIFT_MIN:
+            continue
+        events = [feed.to_event(r) for r in db.events(site.id, old, SHIFT_MIN)]
+        start, h, rows = feed.shift_start(old), habits(db, site, old), []
+        ends = [e for e in events if e.kind == "start"]
+        for e in (e for e in events if e.kind == "stop"):
+            end = next((x for x in ends if x.minute > e.minute), None)
+            before = max(0.0, e.minute - 0.01)
+            risk = next(r for r in forecast(site, rebuild(site, events, before), h) if r.part == e.part)
+            rows.append({"site": site.id, "shift": old, "minute": e.minute, "ts": start + timedelta(minutes=e.minute), "part": e.part, "station": e.station,
+                         "minutes": end.qty if end else round(SHIFT_MIN - e.minute, 2), "cause": "surprise" if risk.cause == "ok" else risk.cause})
+        # one empty row marks the shift as looked at, even when nothing stopped
+        rows.append({"site": site.id, "shift": old, "minute": -1.0, "ts": start, "part": "", "station": "", "minutes": 0.0, "cause": ""})
+        db.insert("stop_log", rows)
+        new.append(old)
+    return new
+
+
 def run_once(db: Store, now: datetime | None = None) -> list[dict]:
     now = now or datetime.now(timezone.utc)
     out = []
@@ -145,6 +170,7 @@ def run_once(db: Store, now: datetime | None = None) -> list[dict]:
         info = load(db, site, now)
         predict(db, site, info["shift"], info["minute"])
         info["scored"] = score(db, site, now)
+        info["explained"] = explain_stops(db, site, now)
         out.append(info)
     return out
 

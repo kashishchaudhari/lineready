@@ -71,6 +71,17 @@ def test_a_very_late_truck_stops_the_line(oak):
     assert r.stop_minutes > 60 and r.stops[0]["part"] == "frames"
 
 
+def test_a_stop_at_the_end_of_the_shift_counts_to_the_last_minute(oak):
+    found = 0
+    for i in range(150):
+        r = run_shift(oak, f"end{i}")
+        last = [e for e in r.events if e.kind in ("stop", "start")][-1:]
+        if last and last[0].kind == "stop":
+            found += 1
+            assert r.stops[-1]["start"] + r.stops[-1]["minutes"] == pytest.approx(SHIFT_MIN, abs=0.02)
+    assert found
+
+
 def test_bad_setup_is_refused(oak):
     d = oak.model_dump()
     d["parts"][0]["station"] = "nowhere"
