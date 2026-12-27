@@ -75,8 +75,12 @@ test("3D floor draws and a tower can be tapped", async ({ page }) => {
   await expect(canvas).toBeVisible();
   await page.waitForTimeout(800);
   const b = (await canvas.boundingBox())!;
-  for (let y = 0.3; y < 0.8 && !(await page.getByRole("dialog").isVisible()); y += 0.05)
-    for (let x = 0.2; x < 0.9 && !(await page.getByRole("dialog").isVisible()); x += 0.04) await page.mouse.click(b.x + b.width * x, b.y + b.height * y);
+  // the jars stand in a row across the middle, so tap along that row like a person would
+  search: for (const y of [0.52, 0.48, 0.56, 0.44])
+    for (let x = 0.4; x < 0.6; x += 0.02) {
+      await page.mouse.click(b.x + b.width * x, b.y + b.height * y);
+      if (await page.getByRole("dialog").isVisible()) break search;
+    }
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Flat" }).click();

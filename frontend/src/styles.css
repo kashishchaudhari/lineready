@@ -114,7 +114,7 @@ footer { text-align: center; color: var(--soft-ink); font-size: 15px; margin-top
 .cart { position: absolute; z-index: 1; bottom: 5px; translate: -50%; width: 48px; height: 42px; display: grid; place-items: center; background: #f47230; color: var(--ink); border-radius: 13px; transition: left 1s ease-in-out; }
 .cart .badge { position: absolute; top: -8px; right: -8px; min-width: 23px; height: 23px; border-radius: 12px; background: #fff; color: var(--ink); display: grid; place-items: center; font: 600 14px/1 "Fredoka Variable", sans-serif; box-shadow: 0 0 0 2px var(--ink); }
 .cart.down { background: #9db3c2; } .cart.down .badge { background: var(--red); color: #fff; box-shadow: none; }
-.solid { height: clamp(250px, 34vw, 430px); border-radius: 17px; overflow: hidden; background: linear-gradient(#bfe0f5, #eef7fd); cursor: grab; touch-action: pan-y; }
+.solid { height: clamp(250px, 34vw, 430px); border-radius: 17px; overflow: hidden; background: linear-gradient(#bfe0f5, #eef7fd); cursor: grab; }
 
 /* time */
 .time { display: flex; align-items: center; gap: 12px; margin-top: 12px; background: var(--card); border-radius: 34px; padding: 8px 12px; }

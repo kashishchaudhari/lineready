@@ -5,6 +5,13 @@ import type { Frame, Site } from "./api";
 
 const COLOR = { green: 0x0aac23, yellow: 0xfbb315, red: 0xdc3c3d, out: 0x7a1f20 } as const;
 const GAP = 3.4;
+// Picture quality steps, best first. A device that struggles moves down a step, so the rest of the page stays quick.
+const QUALITY = [{ sharp: 2, shadows: true, fps: 60 }, { sharp: 1, shadows: false, fps: 30 }, { sharp: 1, shadows: false, fps: 10 }] as const;
+/** No graphics card: the processor has to draw everything. */
+function drawnByProcessor(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  return !!info && /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+}
 
 function sign(text: string): THREE.Sprite {
   const c = document.createElement("canvas");
@@ -15,7 +22,7 @@ function sign(text: string): THREE.Sprite {
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false }));
-  s.scale.set(2.5, 0.62, 1);
+  s.scale.set(3.1, 0.78, 1);
   return s;
 }
 
@@ -35,8 +42,14 @@ export default function Scene3D({ site, frame, pick }: { site: Site; frame: Fram
     const n = site.stations.length, wide = (n - 1) * GAP, x = (i: number) => i * GAP - wide / 2;
     const scene = new THREE.Scene();
     const cam = new THREE.PerspectiveCamera(22, 1, 1, 400);
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-    renderer.shadowMap.enabled = true;
+    let step = drawnByProcessor(renderer.getContext()) ? 2 : 0;
+    const setQuality = () => {
+      renderer.setPixelRatio(Math.min(QUALITY[step]!.sharp, devicePixelRatio));
+      renderer.shadowMap.enabled = QUALITY[step]!.shadows;
+      scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true; });
+      el.dataset.quality = String(step);
+    };
+    setQuality();
     el.append(renderer.domElement);
     renderer.domElement.setAttribute("aria-label", "3D factory floor"); renderer.domElement.setAttribute("role", "img");
     scene.add(new THREE.HemisphereLight(0xffffff, 0xb9d4e6, 2.1));
@@ -80,12 +93,22 @@ export default function Scene3D({ site, frame, pick }: { site: Site; frame: Fram
     });
     const controls = new OrbitControls(cam, renderer.domElement);
     Object.assign(controls, { enablePan: false, minPolarAngle: 0.35, maxPolarAngle: 1.35, minAzimuthAngle: -0.8, maxAzimuthAngle: 0.8, enableDamping: true });
-    controls.target.set(-1.5, 0.9, 0.7);
+    renderer.domElement.style.touchAction = "pan-y"; // swiping up and down still scrolls the page
+    const order = new Map(site.stations.map((s, i) => [s.id, i]));
+    const trouble = now.current.risks.find((r) => r.level === "out" || r.level === "red");
+    const look = new THREE.Vector3(-1.5, 0.9, 0.7);
+    let narrow = false;
     const fit = () => {
       const w = el.clientWidth, h = el.clientHeight;
       renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
-      const half = Math.tan((cam.fov * Math.PI) / 360), d = Math.max(5.2 / half, (wide + 9.5) / 2 / half / cam.aspect + 4);
-      cam.position.set(-1.5, 0.9 + d * 0.5, 0.7 + d * 0.866); controls.minDistance = d * 0.4; controls.maxDistance = d * 1.3; controls.update();
+      const half = Math.tan((cam.fov * Math.PI) / 360), was = narrow;
+      narrow = cam.aspect < 1.9; // phones: come closer, show a few stations, swipe sideways for the rest
+      if (narrow && !was) look.x = trouble ? x(order.get(trouble.station)!) : x(0) + 1.5;
+      if (!narrow) look.x = -1.5;
+      const d = narrow ? 14 / 2 / half / cam.aspect : Math.max(5.2 / half, (wide + 9.5) / 2 / half / cam.aspect + 4);
+      Object.assign(controls, { enableRotate: !narrow, enablePan: narrow, screenSpacePanning: false });
+      controls.touches.ONE = narrow ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE; controls.mouseButtons.LEFT = narrow ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+      controls.target.copy(look); cam.position.set(look.x, look.y + d * 0.5, look.z + d * 0.866); controls.minDistance = d * 0.4; controls.maxDistance = d * 1.3; controls.update();
     };
     const eyes = new ResizeObserver(fit); eyes.observe(el); fit();
     const ray = new THREE.Raycaster(), at = new THREE.Vector2(); let from = [0, 0];
@@ -99,9 +122,13 @@ export default function Scene3D({ site, frame, pick }: { site: Site; frame: Fram
       if (hit) onPick.current(hit.object.userData.part as string);
     };
     renderer.domElement.addEventListener("pointerdown", down); renderer.domElement.addEventListener("pointerup", up);
-    const order = new Map(site.stations.map((s, i) => [s.id, i]));
-    let travel = 0, last = performance.now();
+    let travel = 0, last = performance.now(), slow = 0;
     renderer.setAnimationLoop((t) => {
+      const wait = 1000 / QUALITY[step]!.fps;
+      if (t - last < wait - 4) return;
+      // a whole second of late pictures in a row means this device needs a simpler scene
+      slow = t - last > wait * 1.9 && t - last < 1000 ? slow + (t - last) : Math.max(0, slow - 50);
+      if (slow > 1000 && step < QUALITY.length - 1) { step++; slow = 0; setQuality(); }
       const dt = Math.min(0.1, (t - last) / 1000), f = now.current, ease = calm ? 1 : 1 - Math.exp(-dt * 4); last = t;
       for (const r of f.risks) {
         const { fill } = towers.get(r.part)!, h = Math.max(0.04, r.fill * 2.2);
@@ -116,7 +143,12 @@ export default function Scene3D({ site, frame, pick }: { site: Site; frame: Fram
       });
       if (!f.stopped_by && !calm) travel += dt * 0.7;
       const len = wide + 3; units.forEach((u, i) => { u.position.x = ((travel + (i * len) / units.length) % len) - len / 2; });
-      controls.update(); renderer.render(scene, cam);
+      controls.update();
+      if (narrow) { // slide along the line only, and stop at its ends
+        const goal = new THREE.Vector3(Math.min(x(n - 1), Math.max(x(0) - 3, controls.target.x)), look.y, look.z), back = goal.clone().sub(controls.target);
+        controls.target.copy(goal); cam.position.add(back); look.x = goal.x;
+      }
+      renderer.render(scene, cam);
     });
     return () => {
       renderer.setAnimationLoop(null); eyes.disconnect(); controls.dispose();

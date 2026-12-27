@@ -11,7 +11,8 @@ export default defineConfig({
   workers: 4,
   fullyParallel: true,
   reporter: "line",
-  use: { baseURL: process.env.URL ?? "http://localhost:8000", channel },
+  // NO_GPU=1 draws 3D without a graphics card, like GitHub's machines and very old laptops
+  use: { baseURL: process.env.URL ?? "http://localhost:8000", channel, launchOptions: { args: process.env.NO_GPU ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : [] } },
   projects: [
     { name: "desktop", use: { viewport: { width: 1280, height: 900 } } },
     { name: "phone", use: { viewport: { width: 375, height: 760 }, hasTouch: true, isMobile: true } },
