@@ -46,6 +46,35 @@ def test_rules_answer_without_ai(q, must):
     assert r["by"] == "rules" and must in r["answer"]
 
 
+@pytest.mark.parametrize("q", ["why?", "how long?", "what should I do?", "And how do I fix it?"])
+def test_a_short_follow_up_means_the_part_we_were_talking_about(q):
+    doors = a.ask(q, FLOOR, about_part="doors")
+    assert doors["part"] == "doors" and "Doors are fine" in doors["answer"]
+    assert "Fans" in a.ask(q, FLOOR, about_part="fans")["answer"] and "Fans" in a.ask(q, FLOOR)["answer"]
+    assert "Fans" in a.ask(q, FLOOR, about_part="no-such-part")["answer"]
+
+
+def test_a_new_topic_drops_the_old_part():
+    assert "25" in a.ask("how many did we build?", FLOOR, about_part="fans")["answer"]
+    assert "Doors" in a.ask("are doors ok?", FLOOR, about_part="fans")["answer"]
+    assert a.ask("why?", {**FLOOR, "parts": [FLOOR["parts"][1]]})["answer"].startswith("Everything is fine")
+
+
+@pytest.mark.parametrize("q,must", [("hi", "Hi!"), ("Hello Bo!", "Hi!"), ("thanks", "Happy to help")])
+def test_manners(q, must):
+    r = a.ask(q, FLOOR)
+    assert must in r["answer"] and r["docs"] == []
+
+
+def test_ai_sees_earlier_questions_as_questions_only():
+    f = Fake()
+    a.ask("why?", FLOOR, f, about_part="fans", earlier=["one", "two", "three", "x" * 500])
+    sent = f.calls[0]["messages"]
+    assert len(sent) == 1 and "<talking_about>Fans</talking_about>" in sent[0]["content"]
+    assert "<earlier_question>two</earlier_question>" in sent[0]["content"] and ">one<" not in sent[0]["content"]
+    assert "x" * 201 not in sent[0]["content"]
+
+
 def test_no_how_to_when_nothing_is_wrong():
     calm = {**FLOOR, "parts": [FLOOR["parts"][1]]}
     assert a.ask("What runs out first?", calm)["docs"] == [] and a.ask("how many did we build?", FLOOR)["docs"] == []

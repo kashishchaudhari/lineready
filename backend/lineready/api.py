@@ -13,6 +13,7 @@ from collections import OrderedDict, defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Annotated
 
 from clickhouse_connect.driver.exceptions import ClickHouseError
 from fastapi import FastAPI, HTTPException, Request
@@ -366,13 +367,15 @@ class Question(BaseModel):
     model_config = ConfigDict(extra="forbid")
     site: str
     text: str = Field(min_length=1, max_length=200)
+    about: str = Field("", max_length=40)
+    earlier: list[Annotated[str, Field(max_length=200)]] = Field([], max_length=3)
 
 
 @app.post("/api/ask")
 def post_ask(q: Question, request: Request):
     ask_pace.check(request)
     s = site_or_404(q.site)
-    return assistant.ask(q.text, named(s, now_floor(s)))
+    return assistant.ask(q.text, named(s, now_floor(s)), about_part=q.about, earlier=q.earlier)
 
 
 @app.get("/api/howto/{doc_id}")

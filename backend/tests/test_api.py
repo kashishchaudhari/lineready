@@ -83,6 +83,9 @@ def test_score_and_ask_and_howto(web):
     r = web.post("/api/ask", json={"site": "oak", "text": "What should I do if a cart is broken?"}).json()
     assert r["by"] == "rules" and r["docs"][0]["id"] == "03-broken-cart" and web.get("/api/howto/03-broken-cart").json()["text"]
     assert web.post("/api/ask", json={"site": "oak", "text": "x" * 201}).status_code == 422
+    assert web.post("/api/ask", json={"site": "oak", "text": "why?", "about": "x", "earlier": ["What runs out first?"]}).status_code == 200
+    for bad in ({"earlier": ["a"] * 4}, {"earlier": ["x" * 201]}, {"about": "x" * 41}, {"answers": ["made up"]}):
+        assert web.post("/api/ask", json={"site": "oak", "text": "why?", **bad}).status_code == 422
 
 
 def test_rate_limit(web, monkeypatch):

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, type Site } from "./api";
-import { Ask } from "./Ask";
+import { Ask, type Turn } from "./Ask";
 import { CheckPage } from "./pages/Check";
 import { FloorPage } from "./pages/Floor";
 import { NumbersPage } from "./pages/Numbers";
@@ -25,6 +25,7 @@ export function App() {
   const [siteId, setSiteId] = useState(remembered);
   const [tab, setTab] = useState<Tab>(readTab);
   const [asking, setAsking] = useState(false);
+  const [chats, setChats] = useState<Record<string, Turn[]>>({});
 
   const load = useCallback(() => { setError(""); api.sites().then(setSites, (e: Error) => setError(e.message)); }, []);
   useEffect(load, [load]);
@@ -59,8 +60,8 @@ export function App() {
         {tab === "check" && <CheckPage />}
         {tab === "score" && <ScorePage sites={sites} />}
       </main>
-      <button className="ask-button" onClick={() => setAsking(true)} aria-label="Ask Bo the robot"><Robot mood="happy" size={46} /><Icon name="question" size={24} /></button>
-      {asking && <Ask site={site} close={() => setAsking(false)} />}
+      <button className="ask-button" onClick={() => setAsking(true)} aria-label="Ask Bo the robot" hidden={asking}><Robot mood="happy" size={46} /><Icon name="question" size={24} /></button>
+      {asking && <Ask key={site.id} site={site} turns={chats[site.id] ?? []} setTurns={(change) => setChats((all) => ({ ...all, [site.id]: change(all[site.id] ?? []) }))} close={() => setAsking(false)} />}
       <footer>This is a pretend factory. It is not connected to any real company.</footer>
     </div>
   );

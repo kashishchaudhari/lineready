@@ -161,17 +161,63 @@ test("score page is honest about both ways", async ({ page }) => {
   await noSideways(page);
 });
 
-test("Bo answers easy and typed questions", async ({ page }) => {
+const openChat = async (page: Page) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Ask Bo the robot" }).click();
+  return { chat: page.getByRole("dialog", { name: "Chat with Bo" }), said: page.locator(".says .bubble"), box: page.getByLabel("Your question") };
+};
+
+test("Bo answers easy and typed questions", async ({ page }) => {
+  const { said, box } = await openChat(page);
   await page.getByRole("button", { name: "A cart is broken!" }).click();
-  await expect(page.locator(".talk .bubble")).toContainText(/helper|safe/i);
+  await expect(said.last()).toContainText(/helper|safe/i);
   await page.getByRole("button", { name: "Show me how" }).click();
   await expect(page.locator(".howto h3")).toHaveText("A cart is broken");
-  await page.getByLabel("Your question").fill("<img src=x onerror=alert(1)> how many did we build?");
-  await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.locator(".talk .bubble")).toContainText("We built");
+  await expect(page.locator(".howto li").last()).toBeInViewport();
+  await box.fill("<img src=x onerror=alert(1)> how many did we build?");
+  await box.press("Enter");
+  await expect(said.last()).toContainText("We built");
   await expect(page.locator(".bubble img")).toHaveCount(0);
+  await expect(page.locator(".bubble.me")).toHaveCount(2);
+  await expect(said.last()).toBeInViewport();
+  await noSideways(page);
+});
+
+test("Bo keeps the chat, remembers the topic, and can start again", async ({ page }) => {
+  const { chat, said, box } = await openChat(page);
+  await page.getByRole("button", { name: "What runs out first?" }).click();
+  await expect(said).toHaveCount(2);
+  const sent = page.waitForRequest((r) => r.url().endsWith("/api/ask"));
+  await box.fill("why?");
+  await page.getByRole("button", { name: "Send" }).click();
+  expect((await sent).postDataJSON()).toMatchObject({ text: "why?", earlier: ["What runs out first?"] });
+  await expect(said).toHaveCount(3);
+  await page.keyboard.press("Escape");
+  await expect(chat).toBeHidden();
+  await page.getByRole("button", { name: "Ask Bo the robot" }).click();
+  await expect(said).toHaveCount(3);
+  await page.getByRole("button", { name: "Start again" }).click();
+  await expect(said).toHaveCount(1);
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(chat).toBeHidden();
+});
+
+test("a lost answer can be tried again", async ({ page }) => {
+  const { said } = await openChat(page);
+  await page.route("**/api/ask", (r) => r.abort());
+  await page.getByRole("button", { name: "How many did we build?" }).click();
+  await expect(page.locator(".bubble.bad")).toBeVisible();
+  await page.unroute("**/api/ask");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(said.last()).toContainText("We built");
+  await expect(page.locator(".bubble.me")).toHaveCount(1);
+});
+
+test("an answer from Claude says so", async ({ page }) => {
+  const { said } = await openChat(page);
+  await page.route("**/api/ask", (r) => r.fulfill({ json: { answer: "Fans run out in 12 minutes.", docs: [], by: "ai", part: "fans" } }));
+  await page.getByRole("button", { name: "What runs out first?" }).click();
+  await expect(said.last()).toContainText("Claude, using live data");
 });
 
 test("when the server is gone, the page says so and recovers", async ({ page }) => {

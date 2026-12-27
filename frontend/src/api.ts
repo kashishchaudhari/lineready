@@ -57,6 +57,6 @@ export const api = {
   check: (csv: string, takt: number, carts: number) => call<CheckResult>("/api/check", { csv, takt, carts }),
   numbers: (site: string) => call<Numbers>(`/api/numbers?site=${q(site)}`),
   score: () => call<Score>("/api/score"),
-  ask: (site: string, text: string) => call<Answer>("/api/ask", { site, text }),
+  ask: (site: string, text: string, about = "", earlier: string[] = []) => call<Answer>("/api/ask", { site, text, about, earlier }),
   howto: (id: string) => call<HowTo>(`/api/howto/${q(id)}`),
 };

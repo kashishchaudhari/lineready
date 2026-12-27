@@ -2,12 +2,13 @@ import {
   AlarmClock, BatteryCharging, BatteryFull, Bell, BellOff, Bolt, ChartColumn, BookOpen, Box, Cable, Check, Clock, Coins, Copy, Cpu, DoorOpen, Download, Droplet, Eye, Factory, Fan,
   Forklift, Frame, GripHorizontal, Hand, HandHelping, Hash, Hourglass, Link, type LucideIcon, MapPin, MessageCircleQuestionMark, Minus, Monitor, Moon, OctagonPause, Package, PaintBucket,
   Paperclip, Pause, Phone, Play, Plug, PlugZap, Plus, Rabbit, Radio, ScanLine, Search, Send, SlidersHorizontal, ClipboardCheck, Star, Sun, Sunset, Tag, ThumbsUp, Trash2, TreeDeciduous,
-  Trophy, Truck, Turtle, Upload, Warehouse, Waves, Wrench, X, Zap, Rotate3d, Map as MapIcon, ArrowRight, Sparkles, ChevronLeft, ChevronRight,
+  Trophy, Truck, Turtle, Upload, Warehouse, Waves, Wrench, X, Zap, Rotate3d, Map as MapIcon, ArrowRight, Sparkles, ChevronLeft, ChevronRight, RotateCcw,
 } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import type { Mood } from "./words";
 
 const ICONS: Record<string, LucideIcon> = {
+  again: RotateCcw,
   "battery-charging": BatteryCharging, "battery-full": BatteryFull, "bell-off": BellOff, "book-open": BookOpen, "door-open": DoorOpen, "grip-horizontal": GripHorizontal,
   "map-pin": MapPin, "paint-bucket": PaintBucket, "plug-zap": PlugZap, "thumbs-up": ThumbsUp, "tree-deciduous": TreeDeciduous, alarm: AlarmClock, arrow: ArrowRight, bell: Bell,
   bolt: Bolt, chart: ChartColumn, box: Box, cable: Cable, check: Check, clipboard: ClipboardCheck, clock: Clock, coins: Coins, copy: Copy, cpu: Cpu, cube: Rotate3d, download: Download, droplet: Droplet, eye: Eye,
