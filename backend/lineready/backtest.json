@@ -1,0 +1,577 @@
+{
+ "horizon_min": 45,
+ "red": 0.65,
+ "by_notice": [
+  {
+   "need": 5,
+   "ours": {
+    "limit": 0.75,
+    "caught": 287,
+    "stops": 368,
+    "caught_share": 0.78,
+    "notice_min": 18.1,
+    "false_per_shift": 0.89,
+    "alarms": 581,
+    "right_share": 0.542,
+    "shifts": 300
+   },
+   "old_way": {
+    "limit": 0.9,
+    "caught": 309,
+    "stops": 368,
+    "caught_share": 0.84,
+    "notice_min": 13.6,
+    "false_per_shift": 1.75,
+    "alarms": 834,
+    "right_share": 0.369,
+    "shifts": 300
+   }
+  },
+  {
+   "need": 10,
+   "ours": {
+    "limit": 0.65,
+    "caught": 272,
+    "stops": 368,
+    "caught_share": 0.739,
+    "notice_min": 28.8,
+    "false_per_shift": 1.21,
+    "alarms": 685,
+    "right_share": 0.47,
+    "shifts": 300
+   },
+   "old_way": {
+    "limit": 0.85,
+    "caught": 309,
+    "stops": 368,
+    "caught_share": 0.84,
+    "notice_min": 18.2,
+    "false_per_shift": 2.7,
+    "alarms": 1128,
+    "right_share": 0.282,
+    "shifts": 300
+   }
+  },
+  {
+   "need": 15,
+   "ours": {
+    "limit": 0.65,
+    "caught": 242,
+    "stops": 368,
+    "caught_share": 0.658,
+    "notice_min": 33.5,
+    "false_per_shift": 1.21,
+    "alarms": 685,
+    "right_share": 0.47,
+    "shifts": 300
+   },
+   "old_way": {
+    "limit": 0.85,
+    "caught": 233,
+    "stops": 368,
+    "caught_share": 0.633,
+    "notice_min": 20.4,
+    "false_per_shift": 2.7,
+    "alarms": 1128,
+    "right_share": 0.282,
+    "shifts": 300
+   }
+  },
+  {
+   "need": 20,
+   "ours": {
+    "limit": 0.6,
+    "caught": 230,
+    "stops": 368,
+    "caught_share": 0.625,
+    "notice_min": 38.1,
+    "false_per_shift": 1.37,
+    "alarms": 731,
+    "right_share": 0.439,
+    "shifts": 300
+   },
+   "old_way": {
+    "limit": 0.85,
+    "caught": 123,
+    "stops": 368,
+    "caught_share": 0.334,
+    "notice_min": 29.4,
+    "false_per_shift": 2.7,
+    "alarms": 1128,
+    "right_share": 0.282,
+    "shifts": 300
+   }
+  }
+ ],
+ "ours": {
+  "limit": 0.65,
+  "caught": 272,
+  "stops": 368,
+  "caught_share": 0.739,
+  "notice_min": 28.8,
+  "false_per_shift": 1.21,
+  "alarms": 685,
+  "right_share": 0.47,
+  "shifts": 300
+ },
+ "old_way": {
+  "limit": 0.85,
+  "caught": 309,
+  "stops": 368,
+  "caught_share": 0.84,
+  "notice_min": 18.2,
+  "false_per_shift": 2.7,
+  "alarms": 1128,
+  "right_share": 0.282,
+  "shifts": 300
+ },
+ "by_site": {
+  "oak": {
+   "limit": 0.65,
+   "caught": 193,
+   "stops": 217,
+   "caught_share": 0.889,
+   "notice_min": 34.5,
+   "false_per_shift": 1.39,
+   "alarms": 411,
+   "right_share": 0.494,
+   "shifts": 150
+  },
+  "river": {
+   "limit": 0.65,
+   "caught": 79,
+   "stops": 151,
+   "caught_share": 0.523,
+   "notice_min": 20.8,
+   "false_per_shift": 1.03,
+   "alarms": 274,
+   "right_share": 0.434,
+   "shifts": 150
+  }
+ },
+ "train_curve": {
+  "ours": [
+   {
+    "limit": 0.05,
+    "caught": 190,
+    "stops": 211,
+    "caught_share": 0.9,
+    "notice_min": 45.7,
+    "false_per_shift": 7.78,
+    "alarms": 1446,
+    "right_share": 0.139,
+    "shifts": 160
+   },
+   {
+    "limit": 0.1,
+    "caught": 188,
+    "stops": 211,
+    "caught_share": 0.891,
+    "notice_min": 44.7,
+    "false_per_shift": 4.51,
+    "alarms": 920,
+    "right_share": 0.215,
+    "shifts": 160
+   },
+   {
+    "limit": 0.15,
+    "caught": 188,
+    "stops": 211,
+    "caught_share": 0.891,
+    "notice_min": 43.8,
+    "false_per_shift": 4.2,
+    "alarms": 872,
+    "right_share": 0.229,
+    "shifts": 160
+   },
+   {
+    "limit": 0.2,
+    "caught": 187,
+    "stops": 211,
+    "caught_share": 0.886,
+    "notice_min": 43.8,
+    "false_per_shift": 4.04,
+    "alarms": 846,
+    "right_share": 0.235,
+    "shifts": 160
+   },
+   {
+    "limit": 0.25,
+    "caught": 187,
+    "stops": 211,
+    "caught_share": 0.886,
+    "notice_min": 43.4,
+    "false_per_shift": 3.87,
+    "alarms": 816,
+    "right_share": 0.241,
+    "shifts": 160
+   },
+   {
+    "limit": 0.3,
+    "caught": 187,
+    "stops": 211,
+    "caught_share": 0.886,
+    "notice_min": 41.8,
+    "false_per_shift": 3.72,
+    "alarms": 789,
+    "right_share": 0.246,
+    "shifts": 160
+   },
+   {
+    "limit": 0.35,
+    "caught": 186,
+    "stops": 211,
+    "caught_share": 0.882,
+    "notice_min": 41.3,
+    "false_per_shift": 3.53,
+    "alarms": 759,
+    "right_share": 0.256,
+    "shifts": 160
+   },
+   {
+    "limit": 0.4,
+    "caught": 184,
+    "stops": 211,
+    "caught_share": 0.872,
+    "notice_min": 40.7,
+    "false_per_shift": 3.28,
+    "alarms": 719,
+    "right_share": 0.27,
+    "shifts": 160
+   },
+   {
+    "limit": 0.45,
+    "caught": 181,
+    "stops": 211,
+    "caught_share": 0.858,
+    "notice_min": 39.7,
+    "false_per_shift": 2.94,
+    "alarms": 665,
+    "right_share": 0.292,
+    "shifts": 160
+   },
+   {
+    "limit": 0.5,
+    "caught": 175,
+    "stops": 211,
+    "caught_share": 0.829,
+    "notice_min": 38.5,
+    "false_per_shift": 2.44,
+    "alarms": 581,
+    "right_share": 0.329,
+    "shifts": 160
+   },
+   {
+    "limit": 0.55,
+    "caught": 171,
+    "stops": 211,
+    "caught_share": 0.81,
+    "notice_min": 37.8,
+    "false_per_shift": 1.62,
+    "alarms": 451,
+    "right_share": 0.424,
+    "shifts": 160
+   },
+   {
+    "limit": 0.6,
+    "caught": 167,
+    "stops": 211,
+    "caught_share": 0.791,
+    "notice_min": 36.1,
+    "false_per_shift": 1.39,
+    "alarms": 413,
+    "right_share": 0.462,
+    "shifts": 160
+   },
+   {
+    "limit": 0.65,
+    "caught": 164,
+    "stops": 211,
+    "caught_share": 0.777,
+    "notice_min": 28.5,
+    "false_per_shift": 1.16,
+    "alarms": 375,
+    "right_share": 0.504,
+    "shifts": 160
+   },
+   {
+    "limit": 0.7,
+    "caught": 155,
+    "stops": 211,
+    "caught_share": 0.735,
+    "notice_min": 22.0,
+    "false_per_shift": 1.02,
+    "alarms": 351,
+    "right_share": 0.536,
+    "shifts": 160
+   },
+   {
+    "limit": 0.75,
+    "caught": 150,
+    "stops": 211,
+    "caught_share": 0.711,
+    "notice_min": 18.5,
+    "false_per_shift": 0.8,
+    "alarms": 314,
+    "right_share": 0.592,
+    "shifts": 160
+   },
+   {
+    "limit": 0.8,
+    "caught": 135,
+    "stops": 211,
+    "caught_share": 0.64,
+    "notice_min": 16.2,
+    "false_per_shift": 0.68,
+    "alarms": 289,
+    "right_share": 0.623,
+    "shifts": 160
+   },
+   {
+    "limit": 0.85,
+    "caught": 112,
+    "stops": 211,
+    "caught_share": 0.531,
+    "notice_min": 14.8,
+    "false_per_shift": 0.57,
+    "alarms": 268,
+    "right_share": 0.66,
+    "shifts": 160
+   },
+   {
+    "limit": 0.9,
+    "caught": 78,
+    "stops": 211,
+    "caught_share": 0.37,
+    "notice_min": 14.1,
+    "false_per_shift": 0.47,
+    "alarms": 248,
+    "right_share": 0.698,
+    "shifts": 160
+   },
+   {
+    "limit": 0.95,
+    "caught": 51,
+    "stops": 211,
+    "caught_share": 0.242,
+    "notice_min": 13.2,
+    "false_per_shift": 0.41,
+    "alarms": 225,
+    "right_share": 0.711,
+    "shifts": 160
+   }
+  ],
+  "pile": [
+   {
+    "limit": 0.05,
+    "caught": 211,
+    "stops": 211,
+    "caught_share": 1.0,
+    "notice_min": 255.1,
+    "false_per_shift": 13.29,
+    "alarms": 2322,
+    "right_share": 0.084,
+    "shifts": 160
+   },
+   {
+    "limit": 0.1,
+    "caught": 211,
+    "stops": 211,
+    "caught_share": 1.0,
+    "notice_min": 237.6,
+    "false_per_shift": 18.26,
+    "alarms": 3118,
+    "right_share": 0.063,
+    "shifts": 160
+   },
+   {
+    "limit": 0.15,
+    "caught": 211,
+    "stops": 211,
+    "caught_share": 1.0,
+    "notice_min": 237.6,
+    "false_per_shift": 19.64,
+    "alarms": 3339,
+    "right_share": 0.059,
+    "shifts": 160
+   },
+   {
+    "limit": 0.2,
+    "caught": 211,
+    "stops": 211,
+    "caught_share": 1.0,
+    "notice_min": 219.7,
+    "false_per_shift": 23.09,
+    "alarms": 3891,
+    "right_share": 0.051,
+    "shifts": 160
+   },
+   {
+    "limit": 0.25,
+    "caught": 211,
+    "stops": 211,
+    "caught_share": 1.0,
+    "notice_min": 206.5,
+    "false_per_shift": 26.29,
+    "alarms": 4405,
+    "right_share": 0.045,
+    "shifts": 160
+   },
+   {
+    "limit": 0.3,
+    "caught": 210,
+    "stops": 211,
+    "caught_share": 0.995,
+    "notice_min": 142.7,
+    "false_per_shift": 34.74,
+    "alarms": 5757,
+    "right_share": 0.034,
+    "shifts": 160
+   },
+   {
+    "limit": 0.35,
+    "caught": 210,
+    "stops": 211,
+    "caught_share": 0.995,
+    "notice_min": 106.4,
+    "false_per_shift": 42.0,
+    "alarms": 6919,
+    "right_share": 0.029,
+    "shifts": 160
+   },
+   {
+    "limit": 0.4,
+    "caught": 209,
+    "stops": 211,
+    "caught_share": 0.991,
+    "notice_min": 84.6,
+    "false_per_shift": 45.44,
+    "alarms": 7471,
+    "right_share": 0.027,
+    "shifts": 160
+   },
+   {
+    "limit": 0.45,
+    "caught": 208,
+    "stops": 211,
+    "caught_share": 0.986,
+    "notice_min": 72.8,
+    "false_per_shift": 43.11,
+    "alarms": 7102,
+    "right_share": 0.029,
+    "shifts": 160
+   },
+   {
+    "limit": 0.5,
+    "caught": 208,
+    "stops": 211,
+    "caught_share": 0.986,
+    "notice_min": 59.9,
+    "false_per_shift": 49.02,
+    "alarms": 8050,
+    "right_share": 0.026,
+    "shifts": 160
+   },
+   {
+    "limit": 0.55,
+    "caught": 206,
+    "stops": 211,
+    "caught_share": 0.976,
+    "notice_min": 54.7,
+    "false_per_shift": 38.64,
+    "alarms": 6387,
+    "right_share": 0.032,
+    "shifts": 160
+   },
+   {
+    "limit": 0.6,
+    "caught": 203,
+    "stops": 211,
+    "caught_share": 0.962,
+    "notice_min": 49.6,
+    "false_per_shift": 38.44,
+    "alarms": 6351,
+    "right_share": 0.031,
+    "shifts": 160
+   },
+   {
+    "limit": 0.65,
+    "caught": 198,
+    "stops": 211,
+    "caught_share": 0.938,
+    "notice_min": 40.4,
+    "false_per_shift": 28.18,
+    "alarms": 4707,
+    "right_share": 0.042,
+    "shifts": 160
+   },
+   {
+    "limit": 0.7,
+    "caught": 195,
+    "stops": 211,
+    "caught_share": 0.924,
+    "notice_min": 35.4,
+    "false_per_shift": 17.07,
+    "alarms": 2928,
+    "right_share": 0.067,
+    "shifts": 160
+   },
+   {
+    "limit": 0.75,
+    "caught": 192,
+    "stops": 211,
+    "caught_share": 0.91,
+    "notice_min": 29.6,
+    "false_per_shift": 9.33,
+    "alarms": 1683,
+    "right_share": 0.113,
+    "shifts": 160
+   },
+   {
+    "limit": 0.8,
+    "caught": 188,
+    "stops": 211,
+    "caught_share": 0.891,
+    "notice_min": 24.6,
+    "false_per_shift": 4.75,
+    "alarms": 948,
+    "right_share": 0.198,
+    "shifts": 160
+   },
+   {
+    "limit": 0.85,
+    "caught": 183,
+    "stops": 211,
+    "caught_share": 0.867,
+    "notice_min": 17.0,
+    "false_per_shift": 2.61,
+    "alarms": 602,
+    "right_share": 0.306,
+    "shifts": 160
+   },
+   {
+    "limit": 0.9,
+    "caught": 127,
+    "stops": 211,
+    "caught_share": 0.602,
+    "notice_min": 14.6,
+    "false_per_shift": 1.82,
+    "alarms": 472,
+    "right_share": 0.383,
+    "shifts": 160
+   },
+   {
+    "limit": 0.95,
+    "caught": 34,
+    "stops": 211,
+    "caught_share": 0.161,
+    "notice_min": 15.0,
+    "false_per_shift": 0.96,
+    "alarms": 328,
+    "right_share": 0.53,
+    "shifts": 160
+   }
+  ]
+ },
+ "note": "Simulated shifts. Limits chosen on training shifts, scored on held-out shifts."
+}

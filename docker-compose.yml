@@ -1,0 +1,98 @@
+# Light:  docker compose up -d --build                     (about 4 GB server, the web app runs the pipeline)
+# Full:   docker compose --profile airflow up -d --build   (8 GB server, set PIPELINE_SECONDS=0 in .env)
+name: lineready
+x-clickhouse: &ch
+  CLICKHOUSE_HOST: clickhouse
+  CLICKHOUSE_USER: lineready
+  CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?copy .env.example to .env first}
+  CLICKHOUSE_DB: lineready
+x-logs: &logs { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8
+    environment: { CLICKHOUSE_USER: lineready, CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD}", CLICKHOUSE_DB: lineready }
+    volumes: [ "ch:/var/lib/clickhouse", "./deploy/clickhouse-small.xml:/etc/clickhouse-server/config.d/small.xml:ro" ]
+    ulimits: { nofile: { soft: 65536, hard: 65536 } }
+    mem_limit: 2500m
+    healthcheck: { test: [ "CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping" ], interval: 5s, timeout: 3s, retries: 30 }
+    restart: unless-stopped
+    logging: *logs
+
+  web:
+    build: .
+    environment:
+      <<: *ch
+      LIGHT_PIPELINE_SECONDS: ${PIPELINE_SECONDS:-60}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ASK_DAILY_LIMIT: ${ASK_DAILY_LIMIT:-200}
+    depends_on: { clickhouse: { condition: service_healthy } }
+    read_only: true
+    tmpfs: [ /tmp ]
+    cap_drop: [ ALL ]
+    security_opt: [ "no-new-privileges:true" ]
+    mem_limit: 900m
+    restart: unless-stopped
+    logging: *logs
+
+  caddy:
+    image: caddy:2
+    environment: { SITE_ADDRESS: "${SITE_ADDRESS:-:80}" }
+    ports: [ "80:80", "443:443" ]
+    volumes: [ "./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data" ]
+    depends_on: [ web ]
+    restart: unless-stopped
+    logging: *logs
+
+  airflow-db:
+    profiles: [ airflow ]
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: airflow, POSTGRES_PASSWORD: "${AIRFLOW_DB_PASSWORD:-}", POSTGRES_DB: airflow }
+    volumes: [ "airflow-db:/var/lib/postgresql/data" ]
+    healthcheck: { test: [ "CMD", "pg_isready", "-U", "airflow" ], interval: 5s, retries: 20 }
+    mem_limit: 300m
+    restart: unless-stopped
+    logging: *logs
+
+  airflow-setup:
+    <<: &airflow
+      profiles: [ airflow ]
+      build: { context: ., dockerfile: deploy/airflow.Dockerfile }
+      image: lineready-airflow
+      environment:
+        <<: *ch
+        AIRFLOW__CORE__EXECUTOR: LocalExecutor
+        AIRFLOW__CORE__PARALLELISM: "2"
+        AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+        AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "False"
+        AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-api:8080/execution/
+        AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:-}@airflow-db/airflow
+        AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:-}
+        AIRFLOW__API__WORKERS: "1"
+        AIRFLOW__DAG_PROCESSOR__MIN_FILE_PROCESS_INTERVAL: "300"
+        LINEREADY_BACKEND: /app/backend
+        ALERT_WEBHOOK: ${ALERT_WEBHOOK:-}
+      logging: *logs
+    command: db migrate
+    depends_on: { airflow-db: { condition: service_healthy }, clickhouse: { condition: service_healthy } }
+  airflow-api:
+    <<: *airflow
+    command: api-server
+    ports: [ "127.0.0.1:8080:8080" ]  # not public: use an SSH tunnel
+    depends_on: { airflow-setup: { condition: service_completed_successfully } }
+    mem_limit: 1100m
+    restart: unless-stopped
+  airflow-scheduler:
+    <<: *airflow
+    command: scheduler
+    depends_on: { airflow-setup: { condition: service_completed_successfully } }
+    mem_limit: 1300m
+    restart: unless-stopped
+  airflow-dags:
+    <<: *airflow
+    command: dag-processor
+    depends_on: { airflow-setup: { condition: service_completed_successfully } }
+    mem_limit: 600m
+    restart: unless-stopped
+
+volumes: { ch: {}, caddy: {}, airflow-db: {} }

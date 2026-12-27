@@ -1,0 +1,9 @@
+fastapi==0.168.5
+uvicorn==0.58.0
+pydantic==2.14.4
+simpy==4.1.2
+clickhouse-connect==1.14.0
+anthropic==2.25.0
+PyYAML>=6.0,<7
+python-multipart>=0.0.20
+numpy>=2.0,<3

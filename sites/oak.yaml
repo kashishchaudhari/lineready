@@ -1,0 +1,38 @@
+id: oak
+name: Oak Plant
+icon: tree-deciduous
+product: Power boxes
+product_icon: battery-charging
+takt: 4
+carts: 2
+cart_boxes: 6
+cart_every: 3
+leg_min: 1.1
+drop_min: 0.5
+costs: {line_stop_per_min: 180, cart_per_shift: 420, box_space_per_shift: 6, trip: 4}
+stations:
+  - {id: s1, name: Frame, icon: frame}
+  - {id: s2, name: Battery, icon: battery-full}
+  - {id: s3, name: Wires, icon: cable}
+  - {id: s4, name: Cooling, icon: fan}
+  - {id: s5, name: Brain, icon: cpu}
+  - {id: s6, name: Doors, icon: door-open}
+  - {id: s7, name: Paint, icon: paint-bucket}
+  - {id: s8, name: Pack, icon: package}
+parts:
+  - {id: frames, name: Frames, icon: frame, station: s1, per_unit: 1, box: 4, max_boxes: 5, call_boxes: 3, refill_boxes: 2, store_boxes: 14, truck_boxes: 10, truck_every: 150, truck_first: 90}
+  - {id: bolts, name: Bolts, icon: bolt, station: s1, per_unit: 16, box: 400, max_boxes: 2, call_boxes: 0.6, refill_boxes: 1, store_boxes: 3, truck_boxes: 3, truck_every: 240, truck_first: 120}
+  - {id: cells, name: Battery cells, icon: battery-full, station: s2, per_unit: 8, box: 48, max_boxes: 4, call_boxes: 2, refill_boxes: 2, store_boxes: 10, truck_boxes: 8, truck_every: 180, truck_first: 80}
+  - {id: glue, name: Glue, icon: droplet, station: s2, per_unit: 1, box: 20, max_boxes: 2, call_boxes: 0.7, refill_boxes: 1, store_boxes: 3, truck_boxes: 4, truck_every: 240, truck_first: 150}
+  - {id: cables, name: Cables, icon: cable, station: s3, per_unit: 6, box: 90, max_boxes: 2, call_boxes: 0.8, refill_boxes: 1, store_boxes: 4, truck_boxes: 5, truck_every: 240, truck_first: 110}
+  - {id: clips, name: Clips, icon: paperclip, station: s3, per_unit: 12, box: 300, max_boxes: 2, call_boxes: 0.5, refill_boxes: 1, store_boxes: 3, truck_boxes: 3, truck_every: 240, truck_first: 170}
+  - {id: fans, name: Fans, icon: fan, station: s4, per_unit: 2, box: 20, max_boxes: 3, call_boxes: 1.2, refill_boxes: 1, store_boxes: 6, truck_boxes: 5, truck_every: 180, truck_first: 100}
+  - {id: hoses, name: Hoses, icon: waves, station: s4, per_unit: 3, box: 36, max_boxes: 3, call_boxes: 1.1, refill_boxes: 1, store_boxes: 5, truck_boxes: 4, truck_every: 180, truck_first: 130}
+  - {id: boards, name: Boards, icon: cpu, station: s5, per_unit: 1, box: 12, max_boxes: 3, call_boxes: 1.1, refill_boxes: 1, store_boxes: 5, truck_boxes: 4, truck_every: 180, truck_first: 140}
+  - {id: screens, name: Screens, icon: monitor, station: s5, per_unit: 1, box: 10, max_boxes: 3, call_boxes: 1.2, refill_boxes: 1, store_boxes: 6, truck_boxes: 5, truck_every: 180, truck_first: 75}
+  - {id: doors, name: Doors, icon: door-open, station: s6, per_unit: 2, box: 8, max_boxes: 5, call_boxes: 3, refill_boxes: 2, store_boxes: 14, truck_boxes: 10, truck_every: 150, truck_first: 70}
+  - {id: handles, name: Handles, icon: grip-horizontal, station: s6, per_unit: 4, box: 80, max_boxes: 2, call_boxes: 0.7, refill_boxes: 1, store_boxes: 4, truck_boxes: 4, truck_every: 240, truck_first: 160}
+  - {id: paint, name: Paint, icon: paint-bucket, station: s7, per_unit: 1, box: 16, max_boxes: 2, call_boxes: 0.8, refill_boxes: 1, store_boxes: 4, truck_boxes: 4, truck_every: 240, truck_first: 125}
+  - {id: labels, name: Labels, icon: tag, station: s7, per_unit: 3, box: 200, max_boxes: 2, call_boxes: 0.4, refill_boxes: 1, store_boxes: 2, truck_boxes: 2, truck_every: 400, truck_first: 200}
+  - {id: crates, name: Crates, icon: package, station: s8, per_unit: 1, box: 4, max_boxes: 5, call_boxes: 3.2, refill_boxes: 2, store_boxes: 14, truck_boxes: 10, truck_every: 150, truck_first: 95}
+  - {id: straps, name: Straps, icon: link, station: s8, per_unit: 4, box: 120, max_boxes: 2, call_boxes: 0.6, refill_boxes: 1, store_boxes: 3, truck_boxes: 3, truck_every: 240, truck_first: 145}

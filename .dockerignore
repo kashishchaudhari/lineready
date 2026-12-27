@@ -1,0 +1,13 @@
+node_modules/
+frontend/dist/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+*.log
+test-results/
+.git
+.github
+scripts
+backend/tests
+frontend/e2e

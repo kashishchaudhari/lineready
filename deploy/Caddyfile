@@ -1,0 +1,10 @@
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+	request_body {
+		max_size 250KB
+	}
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:8000
+}

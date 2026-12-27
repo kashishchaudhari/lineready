@@ -1,0 +1,28 @@
+id: river
+name: River Plant
+icon: waves
+product: Car chargers
+product_icon: plug-zap
+takt: 6
+carts: 1
+cart_boxes: 5
+cart_every: 3
+leg_min: 1.3
+drop_min: 0.6
+costs: {line_stop_per_min: 120, cart_per_shift: 380, box_space_per_shift: 7, trip: 4}
+stations:
+  - {id: s1, name: Shell, icon: box}
+  - {id: s2, name: Power, icon: zap}
+  - {id: s3, name: Cable, icon: cable}
+  - {id: s4, name: Screen, icon: monitor}
+  - {id: s5, name: Pack, icon: package}
+parts:
+  - {id: shells, name: Shells, icon: box, station: s1, per_unit: 1, box: 6, max_boxes: 3, call_boxes: 1.6, refill_boxes: 1, store_boxes: 8, truck_boxes: 6, truck_every: 180, truck_first: 90}
+  - {id: screws, name: Screws, icon: bolt, station: s1, per_unit: 10, box: 250, max_boxes: 2, call_boxes: 0.5, refill_boxes: 1, store_boxes: 3, truck_boxes: 2, truck_every: 240, truck_first: 130}
+  - {id: chips, name: Power chips, icon: cpu, station: s2, per_unit: 2, box: 24, max_boxes: 3, call_boxes: 1.1, refill_boxes: 1, store_boxes: 5, truck_boxes: 4, truck_every: 220, truck_first: 100}
+  - {id: fuses, name: Fuses, icon: zap, station: s2, per_unit: 3, box: 60, max_boxes: 2, call_boxes: 0.6, refill_boxes: 1, store_boxes: 3, truck_boxes: 3, truck_every: 240, truck_first: 150}
+  - {id: cords, name: Cords, icon: cable, station: s3, per_unit: 1, box: 8, max_boxes: 3, call_boxes: 1.4, refill_boxes: 1, store_boxes: 6, truck_boxes: 5, truck_every: 180, truck_first: 80}
+  - {id: plugs, name: Plugs, icon: plug, station: s3, per_unit: 1, box: 15, max_boxes: 2, call_boxes: 0.8, refill_boxes: 1, store_boxes: 4, truck_boxes: 3, truck_every: 240, truck_first: 120}
+  - {id: displays, name: Displays, icon: monitor, station: s4, per_unit: 1, box: 10, max_boxes: 3, call_boxes: 1.2, refill_boxes: 1, store_boxes: 5, truck_boxes: 4, truck_every: 180, truck_first: 110}
+  - {id: cartons, name: Cartons, icon: package, station: s5, per_unit: 1, box: 8, max_boxes: 3, call_boxes: 1.5, refill_boxes: 1, store_boxes: 6, truck_boxes: 5, truck_every: 180, truck_first: 70}
+  - {id: guides, name: Guide books, icon: book-open, station: s5, per_unit: 1, box: 50, max_boxes: 2, call_boxes: 0.4, refill_boxes: 1, store_boxes: 2, truck_boxes: 2, truck_every: 400, truck_first: 200}
