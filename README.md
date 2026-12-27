@@ -2,6 +2,10 @@
 
 **See which parts will run out on a factory line, and the cheapest fix.** Made so a ten-year-old can use it.
 
+### [▶ Try it live](https://34-171-116-80.sslip.io)
+
+New here? On the Floor page, press **‹** to replay an earlier shift.
+
 ![The factory floor when the line has stopped](docs/floor.png)
 
 | Page | What it does |
