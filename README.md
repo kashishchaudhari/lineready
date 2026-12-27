@@ -51,6 +51,17 @@ docker compose --profile airflow up -d --build    # full, with PIPELINE_SECONDS=
 
 Caddy gets the HTTPS certificate by itself when `SITE_ADDRESS` is a real domain. Airflow is only reachable through an SSH tunnel: `ssh -L 8080:localhost:8080 you@server`.
 
+### On Google Cloud
+
+About $56 a month for an 8 GB server, disk and address. Only the website is public; server login goes through Google's identity check.
+
+```bash
+export PROJECT=your-project
+bash deploy/gcp/create.sh                                  # makes the server, prints its address
+SITE=34-1-2-3.sslip.io bash deploy/gcp/deploy.sh           # sends the code and starts it; run again to update
+bash deploy/gcp/delete.sh                                  # removes everything and stops the charges
+```
+
 ## Work on it
 
 ```bash

@@ -58,7 +58,7 @@ export function App() {
       </main>
       <button className="ask-button" onClick={() => setAsking(true)} aria-label="Ask Bo the robot"><Robot mood="happy" size={46} /><Icon name="question" size={24} /></button>
       {asking && <Ask site={site} close={() => setAsking(false)} />}
-      <footer>This is a pretend factory. Nothing here is real.</footer>
+      <footer>This is a pretend factory. It is not connected to any real company.</footer>
     </div>
   );
 }

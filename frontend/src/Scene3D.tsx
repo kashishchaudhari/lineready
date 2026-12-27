@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Frame, Site } from "./api";
 
-const COLOR = { green: 0x0aac23, yellow: 0xfbb315, red: 0xdc3c3d, out: 0x7a1f20 } as const;
+const COLOR = { green: 0x0aac23, yellow: 0xfbb315, red: 0xdc3c3d, out: 0xdc3c3d } as const;
 const GAP = 3.4;
 // Picture quality steps, best first. A device that struggles moves down a step, so the rest of the page stays quick.
 const QUALITY = [{ sharp: 2, shadows: true, fps: 60 }, { sharp: 1, shadows: false, fps: 30 }, { sharp: 1, shadows: false, fps: 10 }] as const;
@@ -17,8 +17,8 @@ function sign(text: string): THREE.Sprite {
   const c = document.createElement("canvas");
   c.width = 512; c.height = 128;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#12324a"; g.beginPath(); g.roundRect(6, 14, 500, 100, 50); g.fill();
-  g.fillStyle = "#fff"; g.font = "600 64px 'Fredoka Variable', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 256, 67);
+  g.fillStyle = "#fff"; g.beginPath(); g.roundRect(6, 14, 500, 100, 22); g.fill();
+  g.fillStyle = "#171a20"; g.font = "700 58px 'Montserrat Variable', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 256, 67);
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false }));
@@ -52,8 +52,8 @@ export default function Scene3D({ site, frame, pick }: { site: Site; frame: Fram
     setQuality();
     el.append(renderer.domElement);
     renderer.domElement.setAttribute("aria-label", "3D factory floor"); renderer.domElement.setAttribute("role", "img");
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xb9d4e6, 2.1));
-    const sun = new THREE.DirectionalLight(0xffffff, 2);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x55585f, 2.3));
+    const sun = new THREE.DirectionalLight(0xffffff, 2.6);
     sun.position.set(-8, 16, 10); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -wide, right: wide, top: 14, bottom: -14 });
     scene.add(sun);
@@ -61,22 +61,26 @@ export default function Scene3D({ site, frame, pick }: { site: Site; frame: Fram
     const add = (g: THREE.BufferGeometry, color: number, px: number, py: number, pz: number, parent: THREE.Object3D = scene) => {
       const m = new THREE.Mesh(g, mat(color)); m.position.set(px, py, pz); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
     };
-    add(new THREE.BoxGeometry(wide + 11, 0.3, 11), 0xf4fafe, -1.6, -0.15, 0.6);
-    add(new THREE.BoxGeometry(wide + 4, 0.5, 1.5), 0x36566d, 0, 0.25, -2.2);
-    add(new THREE.BoxGeometry(wide + 9, 0.06, 1.6), 0xc3dcec, -1.6, 0.04, 4);
-    add(new THREE.BoxGeometry(3, 2.4, 3), 0x257de0, x(0) - 4.6, 1.2, 1.4);
-    add(new THREE.BoxGeometry(3.4, 0.35, 3.4), 0x12324a, x(0) - 4.6, 2.55, 1.4);
+    add(new THREE.BoxGeometry(wide + 11, 0.3, 11), 0x2b2d33, -1.6, -0.15, 0.6);
+    add(new THREE.BoxGeometry(wide + 4, 0.5, 1.5), 0x6b6e76, 0, 0.25, -2.2);
+    add(new THREE.BoxGeometry(wide + 9, 0.06, 1.6), 0x44474e, -1.6, 0.04, 4);
+    add(new THREE.BoxGeometry(3, 2.4, 3), 0xe8e9eb, x(0) - 4.6, 1.2, 1.4);
+    add(new THREE.BoxGeometry(3.4, 0.35, 3.4), 0x171a20, x(0) - 4.6, 2.55, 1.4);
     const store = sign("Storeroom"); store.position.set(x(0) - 4.6, 3.5, 1.4); scene.add(store);
-    const units = Array.from({ length: Math.ceil(n * 0.8) }, () => add(new THREE.BoxGeometry(0.9, 0.9, 0.9), 0x6aabf1, 0, 0.98, -2.2));
+    const units = Array.from({ length: Math.ceil(n * 0.8) }, () => { // white battery boxes with a dark vent and a small light
+      const u = add(new THREE.BoxGeometry(1.5, 0.95, 0.85), 0xfafafa, 0, 0.98, -2.2);
+      add(new THREE.BoxGeometry(0.5, 0.6, 0.03), 0x393c41, -0.38, 0, 0.43, u); add(new THREE.BoxGeometry(0.5, 0.05, 0.03), COLOR.green, 0.36, 0.25, 0.43, u);
+      return u;
+    });
     const towers = new Map<string, { glass: THREE.Mesh; fill: THREE.Mesh }>();
     site.stations.forEach((s, i) => {
-      add(new THREE.BoxGeometry(2.8, 0.16, 2.9), 0xd3e7f5, x(i), 0.08, 0.6);
+      add(new THREE.BoxGeometry(2.8, 0.16, 2.9), 0x3d4047, x(i), 0.08, 0.6);
       const label = sign(s.name); label.position.set(x(i), 3.4, 0.5); scene.add(label);
       const parts = site.parts.filter((p) => p.station === s.id);
       parts.forEach((p, k) => {
         const px = x(i) + (k - (parts.length - 1) / 2) * (parts.length > 2 ? 0.85 : 1.2), r = parts.length > 2 ? 0.36 : 0.48;
-        const glass = add(new THREE.CylinderGeometry(r + 0.05, r + 0.05, 2.3, 24, 1, true), 0x9dc8f7, px, 1.3, 0.6);
-        Object.assign(glass.material, { transparent: true, opacity: 0.28, side: THREE.DoubleSide }); glass.castShadow = false;
+        const glass = add(new THREE.CylinderGeometry(r + 0.05, r + 0.05, 2.3, 24, 1, true), 0xdfe3ea, px, 1.3, 0.6);
+        Object.assign(glass.material, { transparent: true, opacity: 0.22, side: THREE.DoubleSide }); glass.castShadow = false;
         const fill = add(new THREE.CylinderGeometry(r, r, 1, 24), COLOR.green, px, 0.6, 0.6);
         glass.userData.part = fill.userData.part = p.id;
         towers.set(p.id, { glass, fill });
@@ -84,10 +88,10 @@ export default function Scene3D({ site, frame, pick }: { site: Site; frame: Fram
     });
     const carts = Array.from({ length: site.carts }, (_, i) => {
       const g = new THREE.Group();
-      add(new THREE.BoxGeometry(1.5, 0.35, 0.9), 0xf47230, 0, 0.42, 0, g); add(new THREE.BoxGeometry(0.4, 0.9, 0.8), 0xf47230, 0.6, 0.9, 0, g);
-      const load = add(new THREE.BoxGeometry(0.75, 0.6, 0.75), 0xb98b5a, -0.25, 0.9, 0, g);
+      add(new THREE.BoxGeometry(1.5, 0.35, 0.9), 0xf1f2f3, 0, 0.42, 0, g); add(new THREE.BoxGeometry(0.4, 0.9, 0.8), 0x171a20, 0.6, 0.9, 0, g);
+      const load = add(new THREE.BoxGeometry(0.75, 0.6, 0.75), 0xc9a476, -0.25, 0.9, 0, g);
       const lamp = add(new THREE.SphereGeometry(0.16, 16, 12), COLOR.green, 0.6, 1.5, 0, g);
-      for (const a of [-0.5, 0.5]) for (const b of [-0.42, 0.42]) add(new THREE.SphereGeometry(0.19, 12, 10), 0x12324a, a, 0.2, b, g);
+      for (const a of [-0.5, 0.5]) for (const b of [-0.42, 0.42]) add(new THREE.SphereGeometry(0.19, 12, 10), 0x0d0e11, a, 0.2, b, g);
       g.position.set(x(0) - 4.6 + i * 1.8, 0, 4); scene.add(g);
       return { g, load, lamp };
     });

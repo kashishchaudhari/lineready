@@ -24,21 +24,21 @@ export function Icon({ name, size = 24, label }: { name: string; size?: number; 
 
 /** Bo the robot. Its face is the quickest way to see how the factory is doing. */
 export function Robot({ mood, size = 72 }: { mood: Mood; size?: number }) {
-  const lamp = { happy: "#0aac23", unsure: "#fbb315", alarm: "#dc3c3d", asleep: "#8ba3b5", thinking: "#257de0" }[mood];
-  const ink = "#12324a";
+  const lamp = { happy: "#0aac23", unsure: "#fbb315", alarm: "#dc3c3d", asleep: "#8e9095", thinking: "#345dd1" }[mood];
+  const ink = "#fff", steel = "#393c41";
   return (
     <svg className={`robot ${mood}`} viewBox="0 0 80 84" width={size} height={size * 1.05} aria-hidden="true">
-      <rect x="38" y="10" width="4" height="12" fill={ink} />
+      <rect x="38" y="10" width="4" height="12" fill={steel} />
       <circle className="lamp" cx="40" cy="9" r="7" fill={lamp} />
-      <rect x="2" y="42" width="8" height="18" rx="4" fill="#1b64be" /><rect x="70" y="42" width="8" height="18" rx="4" fill="#1b64be" />
-      <rect x="8" y="20" width="64" height="56" rx="18" fill="#257de0" />
-      <rect x="16" y="30" width="48" height="36" rx="14" fill="#fff" />
+      <rect x="2" y="42" width="8" height="18" rx="4" fill="#8e9095" /><rect x="70" y="42" width="8" height="18" rx="4" fill="#8e9095" />
+      <rect x="8" y="20" width="64" height="56" rx="16" fill="#e2e3e5" stroke="#a2a3a5" strokeWidth="1.5" />
+      <rect x="16" y="30" width="48" height="36" rx="12" fill="#0d0e11" />
       {mood === "asleep" ? (
         <g stroke={ink} strokeWidth="3.5" strokeLinecap="round" fill="none"><path d="M25 45q5 5 10 0M45 45q5 5 10 0M36 57h8" /></g>
       ) : (
         <g>
           <g className="eyes" fill={ink}><circle cx="30" cy="44" r={mood === "alarm" ? 6.5 : 5} /><circle cx="50" cy="44" r={mood === "alarm" ? 6.5 : 5} /></g>
-          <circle cx="32" cy="42" r="1.7" fill="#fff" /><circle cx="52" cy="42" r="1.7" fill="#fff" />
+          
           {mood === "happy" && <path d="M30 54q10 9 20 0" fill="none" stroke={ink} strokeWidth="3.5" strokeLinecap="round" />}
           {mood === "unsure" && <path d="M32 57h16" stroke={ink} strokeWidth="3.5" strokeLinecap="round" />}
           {mood === "alarm" && <ellipse cx="40" cy="58" rx="6" ry="5" fill={ink} />}
