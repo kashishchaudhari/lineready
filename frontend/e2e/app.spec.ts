@@ -49,7 +49,7 @@ test("playing back a stopped line shows what to do", async ({ page }) => {
   await page.getByRole("button", { name: "Show me how" }).click();
   await expect(page.locator(".howto li")).toHaveCount(4);
   await page.getByRole("button", { name: "Close" }).click();
-  await page.getByRole("button", { name: "Now" }).click();
+  await page.getByRole("button", { name: "Now", exact: true }).click();
   await expect(page.getByRole("slider")).toHaveCount(0);
 });
 

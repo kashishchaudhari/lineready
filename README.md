@@ -2,7 +2,7 @@
 
 **See which parts will run out on a factory line, and the cheapest fix.** Made so a ten-year-old can use it.
 
-### [▶ Try it live](https://34-171-116-80.sslip.io)
+### [▶ Try it live](https://lineready-demo.vercel.app)
 
 New here? On the Floor page, press **‹** to replay an earlier shift.
 
@@ -87,6 +87,8 @@ bash deploy/gcp/create.sh                                  # makes the server, p
 SITE=34-1-2-3.sslip.io bash deploy/gcp/deploy.sh           # sends the code and starts it; run again to update
 bash deploy/gcp/delete.sh                                  # removes everything and stops the charges
 ```
+
+Some networks block addresses that look like a number. [`deploy/vercel/`](deploy/vercel) gives the same server a normal name: `cd deploy/vercel && vercel deploy --prod`. It only passes visitors through; everything still runs on the server.
 
 ## Work on it
 
